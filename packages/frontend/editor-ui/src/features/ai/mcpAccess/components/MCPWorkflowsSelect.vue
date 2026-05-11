@@ -7,7 +7,6 @@ import type { WorkflowListItem } from '@/Interface';
 import WorkflowLocation from '@/features/ai/mcpAccess/components/WorkflowLocation.vue';
 import { useI18n } from '@n8n/i18n';
 import { useToast } from '@/app/composables/useToast';
-
 defineProps<{
 	placeholder?: string;
 	disabled?: boolean;

@@ -23,7 +23,6 @@ import { useTelemetry } from '@/app/composables/useTelemetry';
 import { providerDisplayNames, vectorStoreProviderDisplayNames } from './constants';
 import { DEFAULT_SEMANTIC_SEARCH_SETTINGS, EMBEDDINGS_NODE_TYPE_MAP } from '@n8n/chat-hub';
 import { deepCopy } from 'n8n-workflow';
-
 const i18n = useI18n();
 const message = useMessage();
 const rootStore = useRootStore();

@@ -45,7 +45,6 @@ import {
 	N8nTooltip,
 } from '@n8n/design-system';
 import { useMessage } from '@/app/composables/useMessage';
-
 const clipboard = useClipboard();
 const { showToast, showError } = useToast();
 const message = useMessage();

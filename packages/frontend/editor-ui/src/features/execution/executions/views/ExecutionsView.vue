@@ -17,6 +17,7 @@ import { useSettingsStore } from '@/app/stores/settings.store';
 import { storeToRefs } from 'pinia';
 import { onBeforeMount, onBeforeUnmount, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { useWorkflowId } from '@/app/composables/useWorkflowId';
 
 const route = useRoute();
 const i18n = useI18n();
@@ -28,7 +29,8 @@ const executionsStore = useExecutionsStore();
 const insightsStore = useInsightsStore();
 const settingsStore = useSettingsStore();
 const documentTitle = useDocumentTitle();
-const toast = useToast();
+const workflowId = useWorkflowId();
+const toast = useToast(workflowId);
 
 const isAgentsView = () => settingsStore.isModuleActive('agents') && route.query.view === 'agents';
 const overview = useProjectPages();

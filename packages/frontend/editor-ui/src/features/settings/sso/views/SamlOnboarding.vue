@@ -7,7 +7,6 @@ import { VIEWS } from '@/app/constants';
 import { useI18n } from '@n8n/i18n';
 import { useToast } from '@/app/composables/useToast';
 import { useUsersStore } from '@/features/settings/users/users.store';
-
 const router = useRouter();
 const locale = useI18n();
 const toast = useToast();

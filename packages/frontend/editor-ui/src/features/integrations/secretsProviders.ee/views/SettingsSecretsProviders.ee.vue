@@ -32,7 +32,6 @@ import SecretsProviderConnectionCard from '../components/SecretsProviderConnecti
 import SecretsProvidersEmptyState from '../components/SecretsProvidersEmptyState.ee.vue';
 import { useSecretsProviderConnection } from '../composables/useSecretsProviderConnection.ee';
 import { useSecretsProvidersList } from '../composables/useSecretsProvidersList.ee';
-
 const i18n = useI18n();
 const secretsProviders = useSecretsProvidersList();
 const projectsStore = useProjectsStore();

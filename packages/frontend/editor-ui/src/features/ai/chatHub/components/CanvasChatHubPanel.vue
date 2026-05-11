@@ -27,7 +27,6 @@ import ChatGreetings from './ChatGreetings.vue';
 import ChatAgentAvatar from './ChatAgentAvatar.vue';
 import CanvasChatSessionDropdown from './CanvasChatSessionDropdown.vue';
 import type { ChatMessage as ChatMessageType } from '../chat.types';
-
 const props = withDefaults(
 	defineProps<{
 		floating?: boolean;

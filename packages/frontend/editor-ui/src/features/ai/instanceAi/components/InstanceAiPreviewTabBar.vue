@@ -15,7 +15,6 @@ import { nextTick, watch } from 'vue';
 import { useClipboard } from '@/app/composables/useClipboard';
 import { useToast } from '@/app/composables/useToast';
 import type { ArtifactTab } from '../useCanvasPreview';
-
 const props = defineProps<{
 	tabs: ArtifactTab[];
 	activeTabId?: string;

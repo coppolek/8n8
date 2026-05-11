@@ -47,9 +47,9 @@ describe('useSetupCards', () => {
 		const pinia = createTestingPinia({ stubActions: false });
 		setActivePinia(pinia);
 		workflowsStore = useWorkflowsStore();
-		workflowsStore.setWorkflowId('test-workflow');
+		workflowsStore.setWorkflowId('test-workflow-id');
 		const workflowDocumentStore = useWorkflowDocumentStore(
-			createWorkflowDocumentId('test-workflow'),
+			createWorkflowDocumentId('test-workflow-id'),
 		);
 		workflowDocumentStore.setNodes([
 			{
@@ -79,6 +79,7 @@ describe('useSetupCards', () => {
 			]);
 
 			const { cards } = useSetupCards(
+				ref('test-workflow-id'),
 				setupRequests,
 				() => null,
 				() => false,
@@ -102,6 +103,7 @@ describe('useSetupCards', () => {
 			]);
 
 			const { cards } = useSetupCards(
+				ref('test-workflow-id'),
 				setupRequests,
 				() => null,
 				() => false,
@@ -137,6 +139,7 @@ describe('useSetupCards', () => {
 			]);
 
 			const { cards } = useSetupCards(
+				ref('test-workflow-id'),
 				setupRequests,
 				() => null,
 				() => false,
@@ -164,6 +167,7 @@ describe('useSetupCards', () => {
 			]);
 
 			const { cards } = useSetupCards(
+				ref('test-workflow-id'),
 				setupRequests,
 				() => null,
 				() => false,
@@ -188,6 +192,7 @@ describe('useSetupCards', () => {
 			]);
 
 			const { cards } = useSetupCards(
+				ref('test-workflow-id'),
 				setupRequests,
 				() => null,
 				() => false,

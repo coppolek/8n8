@@ -23,7 +23,6 @@ import {
 import type { TableHeader } from '@n8n/design-system/components/N8nDataTableServer';
 import { useSecretsProviderConnection } from '@/features/integrations/secretsProviders.ee/composables/useSecretsProviderConnection.ee';
 import { useRBACStore } from '@/app/stores/rbac.store';
-
 const i18n = useI18n();
 const toast = useToast();
 const router = useRouter();

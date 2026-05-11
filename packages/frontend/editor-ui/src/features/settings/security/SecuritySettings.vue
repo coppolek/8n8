@@ -20,7 +20,6 @@ import EnterpriseEdition from '@/app/components/EnterpriseEdition.ee.vue';
 import { useSettingsStore } from '@/app/stores/settings.store';
 import { useUsersStore } from '@/features/settings/users/users.store';
 import { usePageRedirectionHelper } from '@/app/composables/usePageRedirectionHelper';
-
 const $style = useCssModule();
 const rootStore = useRootStore();
 const settingsStore = useSettingsStore();

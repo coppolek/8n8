@@ -65,7 +65,6 @@ const searchFn = useRemoteProjectSearch();
 const filterFn = (project: ProjectListItem) =>
 	project.name !==
 	`${userToDelete.value?.firstName} ${userToDelete.value?.lastName} <${userToDelete.value?.email}>`;
-
 const { showMessage, showError } = useToast();
 
 async function onSubmit() {

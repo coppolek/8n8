@@ -12,7 +12,6 @@ import Modal from '@/app/components/Modal.vue';
 import { ElUpload } from 'element-plus';
 import type { UploadFile } from 'element-plus';
 import type { DataTable } from '@/features/core/dataTable/dataTable.types';
-
 type Props = {
 	modalName: string;
 	dataTable: DataTable;

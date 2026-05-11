@@ -16,7 +16,6 @@ import { useSSOStore } from '@/features/settings/sso/sso.store';
 import type { IFormBoxConfig } from '@/Interface';
 import { MFA_AUTHENTICATION_REQUIRED_ERROR_CODE, VIEWS, MFA_FORM } from '@/app/constants';
 import type { LoginRequestDto } from '@n8n/api-types';
-
 export type EmailOrLdapLoginIdAndPassword = Pick<
 	LoginRequestDto,
 	'emailOrLdapLoginId' | 'password'
@@ -30,7 +29,6 @@ const ssoStore = useSSOStore();
 
 const route = useRoute();
 const router = useRouter();
-
 const toast = useToast();
 const locale = useI18n();
 const telemetry = useTelemetry();

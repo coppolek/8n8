@@ -9,7 +9,6 @@ import type { ComputedRef, Ref } from 'vue';
 import { computed, ref } from 'vue';
 import { useExternalSecretsStore } from '@/features/integrations/externalSecrets.ee/externalSecrets.ee.store';
 import { useToast } from '@/app/composables/useToast';
-
 export function useExternalSecretsProvider(
 	provider:
 		| Ref<ExternalSecretsProvider | undefined>

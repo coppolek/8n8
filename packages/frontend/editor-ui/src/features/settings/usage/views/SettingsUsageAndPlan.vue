@@ -27,7 +27,6 @@ import {
 	N8nTooltip,
 } from '@n8n/design-system';
 import EulaAcceptanceModal from '../components/EulaAcceptanceModal.vue';
-
 const usageStore = useUsageStore();
 const route = useRoute();
 const router = useRouter();

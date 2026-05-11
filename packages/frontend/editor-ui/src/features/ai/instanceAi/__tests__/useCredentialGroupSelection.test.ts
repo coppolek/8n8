@@ -1,7 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { createTestingPinia } from '@pinia/testing';
 import { setActivePinia } from 'pinia';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import type { InstanceAiWorkflowSetupNode } from '@n8n/api-types';
 import type { INodeTypeDescription } from 'n8n-workflow';
 import { useNodeTypesStore } from '@/app/stores/nodeTypes.store';
@@ -62,7 +62,7 @@ describe('useCredentialGroupSelection', () => {
 	beforeEach(() => {
 		const pinia = createTestingPinia({ stubActions: false });
 		setActivePinia(pinia);
-		workflowDocumentStore = useWorkflowDocumentStore(createWorkflowDocumentId(''));
+		workflowDocumentStore = useWorkflowDocumentStore(createWorkflowDocumentId('test-workflow-id'));
 		credentialsStore = useCredentialsStore();
 		nodeTypesStore = useNodeTypesStore();
 		uiStore = useUIStore();
@@ -89,6 +89,7 @@ describe('useCredentialGroupSelection', () => {
 
 			const cards = computed(() => [card]);
 			const { initCredGroupSelections, getCardCredentialId } = useCredentialGroupSelection(
+				ref('test-workflow-id'),
 				cards,
 				vi.fn(),
 			);
@@ -109,6 +110,7 @@ describe('useCredentialGroupSelection', () => {
 
 			const cards = computed(() => [card]);
 			const { initCredGroupSelections, getCardCredentialId } = useCredentialGroupSelection(
+				ref('test-workflow-id'),
 				cards,
 				vi.fn(),
 			);
@@ -133,6 +135,7 @@ describe('useCredentialGroupSelection', () => {
 
 			const cards = computed(() => [card]);
 			const { initCredGroupSelections, getCardCredentialId } = useCredentialGroupSelection(
+				ref('test-workflow-id'),
 				cards,
 				vi.fn(),
 			);
@@ -148,6 +151,7 @@ describe('useCredentialGroupSelection', () => {
 
 			const cards = computed(() => [card]);
 			const { initCredGroupSelections, getCardCredentialId } = useCredentialGroupSelection(
+				ref('test-workflow-id'),
 				cards,
 				vi.fn(),
 			);
@@ -172,7 +176,7 @@ describe('useCredentialGroupSelection', () => {
 			const testFn = vi.fn();
 			const cards = computed(() => [card]);
 			const { initCredGroupSelections, setCredentialForGroup, getCardCredentialId } =
-				useCredentialGroupSelection(cards, testFn);
+				useCredentialGroupSelection(ref('test-workflow-id'), cards, testFn);
 			initCredGroupSelections();
 
 			setCredentialForGroup('slackApi', 'slackApi', 'cred-2');
@@ -195,6 +199,7 @@ describe('useCredentialGroupSelection', () => {
 			const testFn = vi.fn().mockResolvedValue(undefined);
 			const cards = computed(() => [card]);
 			const { initCredGroupSelections, setCredentialForGroup } = useCredentialGroupSelection(
+				ref('test-workflow-id'),
 				cards,
 				testFn,
 			);
@@ -219,7 +224,7 @@ describe('useCredentialGroupSelection', () => {
 
 			const cards = computed(() => [card]);
 			const { initCredGroupSelections, clearCredentialForGroup, getCardCredentialId } =
-				useCredentialGroupSelection(cards, vi.fn());
+				useCredentialGroupSelection(ref('test-workflow-id'), cards, vi.fn());
 			initCredGroupSelections();
 
 			clearCredentialForGroup('slackApi', 'slackApi');
@@ -235,7 +240,11 @@ describe('useCredentialGroupSelection', () => {
 			const card2 = makeCard({ id: 'card-2', credentialType: 'slackApi' });
 			const cards = computed(() => [card1, card2]);
 
-			const { isFirstCardInCredGroup } = useCredentialGroupSelection(cards, vi.fn());
+			const { isFirstCardInCredGroup } = useCredentialGroupSelection(
+				ref('test-workflow-id'),
+				cards,
+				vi.fn(),
+			);
 
 			expect(isFirstCardInCredGroup(card1)).toBe(true);
 			expect(isFirstCardInCredGroup(card2)).toBe(false);
@@ -278,7 +287,11 @@ describe('useCredentialGroupSelection', () => {
 				nodes: [makeSetupNode({ credentialType: 'slackApi' })],
 			});
 			const cards = computed(() => [card]);
-			const { openNewCredentialForSection } = useCredentialGroupSelection(cards, vi.fn());
+			const { openNewCredentialForSection } = useCredentialGroupSelection(
+				ref('test-workflow-id'),
+				cards,
+				vi.fn(),
+			);
 			const openSpy = vi.spyOn(uiStore, 'openNewCredential');
 
 			openNewCredentialForSection('slackApi', 'slackApi');
@@ -294,7 +307,11 @@ describe('useCredentialGroupSelection', () => {
 				nodes: [makeSetupNode({ credentialType: 'slackApi' })],
 			});
 			const cards = computed(() => [card]);
-			const { openNewCredentialForSection } = useCredentialGroupSelection(cards, vi.fn());
+			const { openNewCredentialForSection } = useCredentialGroupSelection(
+				ref('test-workflow-id'),
+				cards,
+				vi.fn(),
+			);
 			const openSpy = vi.spyOn(uiStore, 'openNewCredential');
 
 			openNewCredentialForSection('slackApi', 'slackApi');
@@ -317,7 +334,11 @@ describe('useCredentialGroupSelection', () => {
 			vi.spyOn(credentialsStore, 'getUsableCredentialByType', 'get').mockReturnValue(() => []);
 
 			const cards = computed(() => [card]);
-			const { cardHasExistingCredentials } = useCredentialGroupSelection(cards, vi.fn());
+			const { cardHasExistingCredentials } = useCredentialGroupSelection(
+				ref('test-workflow-id'),
+				cards,
+				vi.fn(),
+			);
 
 			expect(cardHasExistingCredentials(card)).toBe(true);
 		});
@@ -330,7 +351,11 @@ describe('useCredentialGroupSelection', () => {
 			vi.spyOn(credentialsStore, 'getUsableCredentialByType', 'get').mockReturnValue(() => []);
 
 			const cards = computed(() => [card]);
-			const { cardHasExistingCredentials } = useCredentialGroupSelection(cards, vi.fn());
+			const { cardHasExistingCredentials } = useCredentialGroupSelection(
+				ref('test-workflow-id'),
+				cards,
+				vi.fn(),
+			);
 
 			expect(cardHasExistingCredentials(card)).toBe(false);
 		});

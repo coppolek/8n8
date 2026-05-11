@@ -44,7 +44,6 @@ import { useProjectsStore } from '@/features/collaboration/projects/projects.sto
 import ProjectHeader from '@/features/collaboration/projects/components/ProjectHeader.vue';
 import { isVariableResource } from '@/app/utils/typeGuards';
 import type { IconOrEmoji } from '@n8n/design-system/components/N8nIconPicker/types';
-
 const settingsStore = useSettingsStore();
 const environmentsStore = useEnvironmentsStore();
 const usersStore = useUsersStore();
@@ -60,7 +59,6 @@ const overview = useProjectPages();
 const projectsStore = useProjectsStore();
 
 const layoutRef = useTemplateRef<ComponentExposed<typeof ResourcesListLayout>>('layoutRef');
-
 const { showError, showMessage } = useToast();
 
 const projectId = route.params.projectId;

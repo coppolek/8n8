@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, ref } from 'vue';
 import { setActivePinia } from 'pinia';
 import { createTestingPinia } from '@pinia/testing';
 import { useChatState } from './useChatState';
@@ -146,7 +146,7 @@ describe('useChatState', () => {
 	};
 
 	function setWorkflowNodes(nodes: INode[]) {
-		const docStore = useWorkflowDocumentStore(createWorkflowDocumentId('workflow-123'));
+		const docStore = useWorkflowDocumentStore(createWorkflowDocumentId('test-workflow-id'));
 		docStore.setNodes(nodes);
 	}
 
@@ -156,15 +156,15 @@ describe('useChatState', () => {
 		});
 		setActivePinia(pinia);
 		workflowsStore = useWorkflowsStore();
-		workflowsStore.setWorkflowId('workflow-123');
+		workflowsStore.setWorkflowId('test-workflow-id');
 
 		const testWorkflow = createTestWorkflow({
-			id: 'workflow-123',
+			id: 'test-workflow-id',
 			name: 'Test Workflow',
 			nodes: [mockChatTriggerNode],
 			connections: {},
 		});
-		const docStore = useWorkflowDocumentStore(createWorkflowDocumentId('workflow-123'));
+		const docStore = useWorkflowDocumentStore(createWorkflowDocumentId('test-workflow-id'));
 		docStore.hydrate(testWorkflow);
 
 		logsStore = useLogsStore();
@@ -198,19 +198,19 @@ describe('useChatState', () => {
 
 	describe('basic initialization', () => {
 		it('should initialize with default session ID from logsStore', () => {
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 
 			expect(chatState.currentSessionId.value).toBe('session-456');
 		});
 
 		it('should use provided sessionId parameter over logsStore', () => {
-			const chatState = useChatState(false, () => 'custom-session-789');
+			const chatState = useChatState(ref('test-workflow-id'), false, () => 'custom-session-789');
 
 			expect(chatState.webhookUrl.value).toContain('custom-session-789');
 		});
 
 		it('should find chatTriggerNode in workflow', () => {
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 
 			expect(chatState.chatTriggerNode.value).toEqual(mockChatTriggerNode);
 		});
@@ -218,7 +218,7 @@ describe('useChatState', () => {
 		it('should return null for chatTriggerNode when not present', () => {
 			setWorkflowNodes([]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 
 			expect(chatState.chatTriggerNode.value).toBeNull();
 		});
@@ -226,7 +226,7 @@ describe('useChatState', () => {
 
 	describe('streaming configuration', () => {
 		it('should detect streaming enabled when responseMode is "streaming"', async () => {
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isStreamingEnabled.value).toBe(true);
@@ -239,7 +239,7 @@ describe('useChatState', () => {
 				},
 			};
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isStreamingEnabled.value).toBe(false);
@@ -248,7 +248,7 @@ describe('useChatState', () => {
 		it('should use default value for responseMode when not set', async () => {
 			mockChatTriggerNode.parameters = { options: {} };
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isStreamingEnabled.value).toBe(false);
@@ -268,7 +268,7 @@ describe('useChatState', () => {
 				},
 			]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isFileUploadsAllowed.value).toBe(true);
@@ -286,7 +286,7 @@ describe('useChatState', () => {
 				},
 			]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isFileUploadsAllowed.value).toBe(false);
@@ -304,7 +304,7 @@ describe('useChatState', () => {
 				},
 			]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.allowedFilesMimeTypes.value).toBe('image/*,application/pdf');
@@ -313,7 +313,7 @@ describe('useChatState', () => {
 		it('should use default MIME types when not set', async () => {
 			mockChatTriggerNode.parameters = { options: {} };
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.allowedFilesMimeTypes.value).toBe('*');
@@ -322,33 +322,31 @@ describe('useChatState', () => {
 
 	describe('webhook URL generation', () => {
 		it('should generate correct webhook URL with workflow ID and session ID', () => {
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 
 			expect(chatState.webhookUrl.value).toBe(
-				'https://test.n8n.io/webhook-test/workflow-123/session-456',
+				'https://test.n8n.io/webhook-test/test-workflow-id/session-456',
 			);
 		});
 
 		it('should use custom sessionId in webhook URL when provided', () => {
-			const chatState = useChatState(false, () => 'custom-session');
+			const chatState = useChatState(ref('test-workflow-id'), false, () => 'custom-session');
 
 			expect(chatState.webhookUrl.value).toBe(
-				'https://test.n8n.io/webhook-test/workflow-123/custom-session',
+				'https://test.n8n.io/webhook-test/test-workflow-id/custom-session',
 			);
 		});
 
 		it('should return empty webhook URL when no chatTriggerNode', () => {
 			setWorkflowNodes([]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 
 			expect(chatState.webhookUrl.value).toBe('');
 		});
 
 		it('should return empty webhook URL when no workflow ID', () => {
-			workflowsStore.setWorkflowId('');
-
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref(''), false);
 
 			expect(chatState.webhookUrl.value).toBe('');
 		});
@@ -356,7 +354,7 @@ describe('useChatState', () => {
 
 	describe('workflow readiness', () => {
 		it('should be ready when chatTriggerNode exists and workflow has ID', () => {
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 
 			expect(chatState.isWorkflowReadyForChat.value).toBe(true);
 		});
@@ -364,7 +362,7 @@ describe('useChatState', () => {
 		it('should not be ready when no chatTriggerNode', () => {
 			setWorkflowNodes([]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 
 			expect(chatState.isWorkflowReadyForChat.value).toBe(false);
 		});
@@ -372,7 +370,7 @@ describe('useChatState', () => {
 
 	describe('registerChatWebhook', () => {
 		it('should call runWorkflow with correct parameters', async () => {
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 
 			await chatState.registerChatWebhook();
 
@@ -387,7 +385,7 @@ describe('useChatState', () => {
 		it('should include destinationNode when set in workflowsStore', async () => {
 			workflowsStore.setChatPartialExecutionDestinationNode('DestinationNode');
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await chatState.registerChatWebhook();
 
 			expect(mockRunWorkflow).toHaveBeenCalledWith({
@@ -403,7 +401,7 @@ describe('useChatState', () => {
 		});
 
 		it('should not register if already registering', async () => {
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 
 			// Start first registration
 			const promise1 = chatState.registerChatWebhook();
@@ -419,7 +417,7 @@ describe('useChatState', () => {
 		it('should not register if no chatTriggerNode', async () => {
 			setWorkflowNodes([]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await chatState.registerChatWebhook();
 
 			expect(mockRunWorkflow).not.toHaveBeenCalled();
@@ -427,7 +425,7 @@ describe('useChatState', () => {
 		});
 
 		it('should use custom sessionId when provided', async () => {
-			const chatState = useChatState(false, () => 'custom-session');
+			const chatState = useChatState(ref('test-workflow-id'), false, () => 'custom-session');
 
 			await chatState.registerChatWebhook();
 
@@ -454,12 +452,14 @@ describe('useChatState', () => {
 				},
 			]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			const options = chatState.chatOptions.value;
 
-			expect(options.webhookUrl).toBe('https://test.n8n.io/webhook-test/workflow-123/session-456');
+			expect(options.webhookUrl).toBe(
+				'https://test.n8n.io/webhook-test/test-workflow-id/session-456',
+			);
 			expect(options.enableStreaming).toBe(true);
 			expect(options.allowFileUploads).toBe(true);
 			expect(options.allowedFilesMimeTypes).toBe('image/*,application/pdf');
@@ -470,7 +470,7 @@ describe('useChatState', () => {
 		});
 
 		it('should include beforeMessageSent handler', async () => {
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			const options = chatState.chatOptions.value;
 
 			expect(options.beforeMessageSent).toBeDefined();
@@ -488,7 +488,7 @@ describe('useChatState', () => {
 		});
 
 		it('should not store messages in read-only mode', async () => {
-			const chatState = useChatState(true);
+			const chatState = useChatState(ref('test-workflow-id'), true);
 			const options = chatState.chatOptions.value;
 
 			await options.beforeMessageSent?.('test message');
@@ -499,7 +499,7 @@ describe('useChatState', () => {
 
 	describe('refreshSession', () => {
 		it('should reset session ID and clear messages', () => {
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 
 			chatState.refreshSession();
 
@@ -510,7 +510,7 @@ describe('useChatState', () => {
 		it('should clear partial execution destination node', () => {
 			workflowsStore.setChatPartialExecutionDestinationNode('SomeNode');
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			chatState.refreshSession();
 
 			expect(workflowsStore.chatPartialExecutionDestinationNode).toBeNull();
@@ -522,7 +522,7 @@ describe('useChatState', () => {
 			const mockWindowOpen = vi.fn();
 			window.open = mockWindowOpen;
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			chatState.displayExecution('exec-123');
 
 			expect(mockWindowOpen).toHaveBeenCalledWith('/test', '_blank');
@@ -537,7 +537,7 @@ describe('useChatState', () => {
 				configurable: true,
 			});
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isStreamingEnabled.value).toBe(false);
@@ -547,7 +547,7 @@ describe('useChatState', () => {
 		it('should resolve all defaults from node type when options not set', async () => {
 			setWorkflowNodes([{ ...mockChatTriggerNode, parameters: {} }]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isStreamingEnabled.value).toBe(false);
@@ -563,7 +563,7 @@ describe('useChatState', () => {
 				},
 			]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isStreamingEnabled.value).toBe(false);
@@ -577,7 +577,7 @@ describe('useChatState', () => {
 				},
 			]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isStreamingEnabled.value).toBe(true);
@@ -591,7 +591,7 @@ describe('useChatState', () => {
 				},
 			]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isStreamingEnabled.value).toBe(true);
@@ -610,7 +610,7 @@ describe('useChatState', () => {
 				},
 			]);
 
-			const chatState = useChatState(false);
+			const chatState = useChatState(ref('test-workflow-id'), false);
 			await nextTick();
 
 			expect(chatState.isStreamingEnabled.value).toBe(false);

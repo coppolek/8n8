@@ -60,7 +60,6 @@ type CellClassStyleMethodParams<T> = {
 	column: TableColumnCtx<T>;
 	columnIndex: number;
 };
-
 const toast = useToast();
 const i18n = useI18n();
 const message = useMessage();

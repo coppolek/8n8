@@ -20,7 +20,6 @@ import { useChatStore } from './chat.store';
 import ChatProvidersTable from './components/ChatProvidersTable.vue';
 import { CHAT_PROVIDER_SETTINGS_MODAL_KEY } from './constants';
 import ChatSemanticSearchSettings from './ChatSemanticSearchSettings.vue';
-
 const i18n = useI18n();
 const posthogStore = usePostHog();
 const isSemanticSearchEnabled = computed(() =>

@@ -5,7 +5,6 @@ import { useToast } from '@/app/composables/useToast';
 import { useRouter } from 'vue-router';
 import { useI18n } from '@n8n/i18n';
 import { onMounted } from 'vue';
-
 const usersStore = useUsersStore();
 const toast = useToast();
 const router = useRouter();

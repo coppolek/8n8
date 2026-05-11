@@ -23,7 +23,6 @@ import {
 import Modal from '@/app/components/Modal.vue';
 import { ElUpload, ElRadio, ElRadioGroup } from 'element-plus';
 import type { UploadFile } from 'element-plus';
-
 type Props = {
 	modalName: string;
 };

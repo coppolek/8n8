@@ -29,14 +29,12 @@ import {
 } from '@n8n/design-system';
 import DependencyPill from '@/app/components/DependencyPill.vue';
 import { useDependencies } from '@/app/composables/useDependencies';
-
 type Props = {
 	id: string;
 	projectId: string;
 };
 
 const props = defineProps<Props>();
-
 const toast = useToast();
 const i18n = useI18n();
 const router = useRouter();

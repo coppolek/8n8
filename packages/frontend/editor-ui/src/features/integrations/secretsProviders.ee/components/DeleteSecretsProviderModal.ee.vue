@@ -13,7 +13,6 @@ import {
 import Modal from '@/app/components/Modal.vue';
 import { N8nButton, N8nInput, N8nLink, N8nInputLabel, N8nText } from '@n8n/design-system';
 import { SECRETS_PROVIDER_CONNECTION_MODAL_KEY, VIEWS } from '@/app/constants';
-
 interface Props {
 	modalName: string;
 	data: {

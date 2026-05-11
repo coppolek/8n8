@@ -6,10 +6,8 @@ import { useToast } from '@/app/composables/useToast';
 import { useSettingsStore } from '@/app/stores/settings.store';
 import { useUsersStore } from '@/features/settings/users/users.store';
 import { computed, ref } from 'vue';
-
 const settingsStore = useSettingsStore();
 const usersStore = useUsersStore();
-
 const toast = useToast();
 const locale = useI18n();
 

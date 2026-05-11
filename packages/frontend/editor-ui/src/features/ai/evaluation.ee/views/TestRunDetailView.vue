@@ -15,7 +15,8 @@ import MetricSummaryStrip from '../components/RunDetail/MetricSummaryStrip.vue';
 import TestCaseCard from '../components/RunDetail/TestCaseCard.vue';
 
 const router = useRouter();
-const toast = useToast();
+const workflowId = useInjectWorkflowId();
+const toast = useToast(workflowId);
 const evaluationStore = useEvaluationStore();
 const locale = useI18n();
 const telemetry = useTelemetry();
@@ -30,7 +31,6 @@ const testCases = computed<TestCaseExecutionRecord[]>(() =>
 );
 
 const runId = computed(() => router.currentRoute.value.params.runId as string);
-const workflowId = useInjectWorkflowId();
 
 const run = computed(() => evaluationStore.testRunsById[runId.value]);
 

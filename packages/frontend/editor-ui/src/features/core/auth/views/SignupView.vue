@@ -10,10 +10,8 @@ import { useUsersStore } from '@/features/settings/users/users.store';
 import { useI18n } from '@n8n/i18n';
 import { createPasswordRules } from '@n8n/design-system';
 import { useRoute, useRouter } from 'vue-router';
-
 const usersStore = useUsersStore();
 const settingsStore = useSettingsStore();
-
 const toast = useToast();
 const i18n = useI18n();
 const router = useRouter();

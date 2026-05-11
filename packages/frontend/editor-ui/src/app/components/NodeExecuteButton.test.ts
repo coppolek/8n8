@@ -1,4 +1,4 @@
-import { reactive, shallowRef, computed } from 'vue';
+import { reactive, ref, shallowRef, computed } from 'vue';
 import { createTestingPinia } from '@pinia/testing';
 import { useRouter } from 'vue-router';
 import userEvent from '@testing-library/user-event';
@@ -38,6 +38,7 @@ import {
 	useWorkflowState,
 	type WorkflowState,
 } from '@/app/composables/useWorkflowState';
+import { WorkflowIdKey } from '@/app/constants/injectionKeys';
 
 vi.mock('vue-router', () => ({
 	useRouter: () => ({}),
@@ -141,6 +142,11 @@ describe('NodeExecuteButton', () => {
 				nodeName: 'test-node',
 				telemetrySource: 'test-source',
 			},
+			global: {
+				provide: {
+					[WorkflowIdKey as unknown as string]: computed(() => 'abc123'),
+				},
+			},
 		});
 
 		workflowsStore = mockedStore(useWorkflowsStore);
@@ -153,7 +159,7 @@ describe('NodeExecuteButton', () => {
 		nodeTypesStore = mockedStore(useNodeTypesStore);
 		ndvStore = mockedStore(useNDVStore);
 
-		runWorkflow = useRunWorkflow({ router: useRouter() });
+		runWorkflow = useRunWorkflow(ref('test-workflow-id'), { router: useRouter() });
 		externalHooks = useExternalHooks();
 		message = useMessage();
 		toast = useToast();

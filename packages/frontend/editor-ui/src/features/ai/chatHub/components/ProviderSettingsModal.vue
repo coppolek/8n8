@@ -28,7 +28,6 @@ import { useToast } from '@/app/composables/useToast';
 import CredentialPicker from '@/features/credentials/components/CredentialPicker/CredentialPicker.vue';
 import TagsDropdown from '@/features/shared/tags/components/TagsDropdown.vue';
 import { type ITag } from '@n8n/rest-api-client';
-
 interface IModel extends ITag {
 	isManual?: boolean;
 }

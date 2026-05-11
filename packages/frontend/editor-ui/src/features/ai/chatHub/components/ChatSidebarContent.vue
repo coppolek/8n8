@@ -19,7 +19,6 @@ import { useTelemetry } from '@/app/composables/useTelemetry';
 import { type ChatHubSessionDto } from '@n8n/api-types';
 import { useI18n } from '@n8n/i18n';
 import KeyboardShortcutTooltip from '@/app/components/KeyboardShortcutTooltip.vue';
-
 defineProps<{ isCollapsed: boolean }>();
 
 const route = useRoute();

@@ -16,7 +16,6 @@ import { useTelemetry } from '@/app/composables/useTelemetry';
 import ConfirmProvisioningDialog from '../provisioning/components/ConfirmProvisioningDialog.vue';
 import RoleMappingRuleEditor from '../provisioning/components/RoleMappingRuleEditor.vue';
 import { MODAL_CONFIRM } from '@/app/constants/modals';
-
 const i18n = useI18n();
 const ssoStore = useSSOStore();
 const telemetry = useTelemetry();

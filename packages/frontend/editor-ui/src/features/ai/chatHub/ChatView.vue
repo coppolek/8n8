@@ -60,7 +60,6 @@ import { useChatArtifacts } from './composables/useChatArtifacts';
 import { useChatInputFocus } from './composables/useChatInputFocus';
 import { useDynamicCredentialsStatus } from './composables/useDynamicCredentialsStatus';
 import { useDynamicCredentials } from '@/features/resolvers/composables/useDynamicCredentials';
-
 const router = useRouter();
 const route = useRoute();
 const usersStore = useUsersStore();

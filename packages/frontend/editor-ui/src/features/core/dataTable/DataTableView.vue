@@ -28,7 +28,6 @@ import { N8nActionBox } from '@n8n/design-system';
 import ResourcesListLayout from '@/app/components/layouts/ResourcesListLayout.vue';
 import { DEBOUNCE_TIME, getDebounceTime } from '@/app/constants';
 import { useDependencies } from '@/app/composables/useDependencies';
-
 const i18n = useI18n();
 const route = useRoute();
 const router = useRouter();

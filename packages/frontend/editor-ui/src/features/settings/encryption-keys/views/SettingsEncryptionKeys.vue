@@ -24,7 +24,6 @@ import { useToast } from '@/app/composables/useToast';
 
 import { useEncryptionKeysStore } from '../encryption-keys.store';
 import type { EncryptionKey, EncryptionKeySortField } from '../encryption-keys.types';
-
 const i18n = useI18n();
 const documentTitle = useDocumentTitle();
 const { showMessage, showError } = useToast();

@@ -27,7 +27,6 @@ import { useUserRoleProvisioningStore } from '@/features/settings/sso/provisioni
 import { N8nAlert } from '@n8n/design-system';
 import ProjectExternalSecrets from '../components/ProjectExternalSecrets.vue';
 import { getResourcePermissions } from '@n8n/permissions';
-
 import {
 	N8nButton,
 	N8nFormInput,
