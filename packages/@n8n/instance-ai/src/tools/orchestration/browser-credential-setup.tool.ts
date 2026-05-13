@@ -16,6 +16,7 @@ import {
 } from './tracing-utils';
 import { registerWithMastra } from '../../agent/register-with-mastra';
 import { MAX_STEPS } from '../../constants/max-steps';
+import { EXTENDED_THINKING } from '../../constants/thinking';
 import {
 	createLlmStepTraceHooks,
 	executeResumableStream,
@@ -330,7 +331,10 @@ export function createBrowserCredentialSetupTool(context: OrchestrationContext) 
 							maxSteps: MAX_STEPS.BROWSER,
 							abortSignal: context.abortSignal,
 							providerOptions: {
-								anthropic: { cacheControl: { type: 'ephemeral' } },
+								anthropic: {
+									cacheControl: { type: 'ephemeral' },
+									thinking: EXTENDED_THINKING,
+								},
 							},
 							...(llmStepTraceHooks?.executionOptions ?? {}),
 						});
@@ -394,7 +398,10 @@ export function createBrowserCredentialSetupTool(context: OrchestrationContext) 
 									maxSteps: MAX_STEPS.BROWSER,
 									abortSignal: context.abortSignal,
 									providerOptions: {
-										anthropic: { cacheControl: { type: 'ephemeral' } },
+										anthropic: {
+											cacheControl: { type: 'ephemeral' },
+											thinking: EXTENDED_THINKING,
+										},
 									},
 									...(llmStepTraceHooks?.executionOptions ?? {}),
 								});
