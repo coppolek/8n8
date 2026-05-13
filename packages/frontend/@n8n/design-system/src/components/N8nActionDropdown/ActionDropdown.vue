@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="T extends string">
 import { computed, getCurrentInstance, ref, useAttrs, useCssModule } from 'vue';
 
-import { useI18n } from '../../composables/useI18n';
+import { useI18n } from '@n8n/i18n';
 import type { ActionDropdownItem, IconSize, ButtonSize } from '../../types';
 import N8nBadge from '../N8nBadge';
 import type { DropdownMenuItemProps } from '../N8nDropdownMenu/DropdownMenu.types';
