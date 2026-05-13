@@ -914,7 +914,7 @@ class ExtensionConnection {
 	async send<M extends keyof ExtensionCommands>(
 		method: M,
 		params: ExtensionCommands[M]['params'],
-		timeoutMs = 30_000,
+		timeoutMs = 10_000,
 	): Promise<unknown> {
 		if (this.ws.readyState !== WebSocket.OPEN) {
 			throw new ConnectionLostError('network_error');
@@ -984,8 +984,21 @@ class ExtensionConnection {
 				return;
 			}
 
-			this.lastPingSentAt = Date.now();
+			// Application-level ping. The browser extension runs its background as a
+			// service worker (Chrome Manifest V3), which Chrome terminates after ~30s
+			// of idle. Receiving this JSON message in the service worker invokes a JS
+			// handler, which resets that idle timer. Protocol-level ws.ping is handled
+			// by the browser's network stack without invoking any JS, so it doesn't
+			// keep the service worker alive on its own.
+			try {
+				this.ws.send(JSON.stringify({ method: 'ping' }));
+			} catch {
+				// connection closing — next tick will stop the heartbeat
+			}
+			// Protocol-level ping kept for backward compatibility with extensions
+			// that don't yet implement the JSON ping/pong handler.
 			this.ws.ping();
+			this.lastPingSentAt = Date.now();
 		}, HEARTBEAT_INTERVAL_MS);
 	}
 
@@ -1002,6 +1015,13 @@ class ExtensionConnection {
 			parsed = JSON.parse(String(data)) as ExtensionResponse;
 		} catch {
 			log.debug('failed to parse extension message:', String(data).slice(0, 200));
+			return;
+		}
+
+		// Application-level pong from the extension keeps the heartbeat fresh
+		// without requiring the WebSocket protocol pong path.
+		if (parsed.method === 'pong' && parsed.id === undefined) {
+			this.lastPongAt = Date.now();
 			return;
 		}
 
