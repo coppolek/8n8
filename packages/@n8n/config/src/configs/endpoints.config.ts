@@ -48,6 +48,18 @@ class PrometheusMetricsConfig {
 	@Env('N8N_METRICS_INCLUDE_CACHE_METRICS')
 	includeCacheMetrics: boolean = false;
 
+	/** Whether to include the `n8n_webhook_request_duration_seconds` histogram for webhook traffic. */
+	@Env('N8N_METRICS_INCLUDE_WEBHOOK_METRICS')
+	includeWebhookMetrics: boolean = false;
+
+	/** Whether to include the `n8n_form_submission_duration_seconds` histogram for form submissions (POST only). */
+	@Env('N8N_METRICS_INCLUDE_FORM_METRICS')
+	includeFormMetrics: boolean = false;
+
+	/** Whether to include the `n8n_workflow_info` gauge mapping workflow IDs to names. */
+	@Env('N8N_METRICS_INCLUDE_WORKFLOW_INFO')
+	includeWorkflowInfo: boolean = false;
+
 	/** Whether to include metrics derived from n8n's internal events */
 	@Env('N8N_METRICS_INCLUDE_MESSAGE_EVENT_BUS_METRICS')
 	includeMessageEventBusMetrics: boolean = false;
@@ -63,6 +75,10 @@ class PrometheusMetricsConfig {
 	/** How often (in seconds) to update active workflow metric */
 	@Env('N8N_METRICS_ACTIVE_WORKFLOW_METRIC_INTERVAL')
 	activeWorkflowCountInterval: number = 60;
+
+	/** How often (in seconds) to update workflow info metric */
+	@Env('N8N_METRICS_WORKFLOW_INFO_METRIC_INTERVAL')
+	workflowInfoInterval: number = 60;
 
 	/** Whether to include a label for workflow name on workflow metrics. */
 	@Env('N8N_METRICS_INCLUDE_WORKFLOW_NAME_LABEL')

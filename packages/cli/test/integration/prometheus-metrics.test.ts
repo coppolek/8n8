@@ -29,6 +29,9 @@ globalConfig.endpoints.metrics = {
 	includeApiEndpoints: true,
 	includeCacheMetrics: true,
 	includeMessageEventBusMetrics: true,
+	includeWebhookMetrics: true,
+	includeFormMetrics: true,
+	includeWorkflowInfo: true,
 	includeCredentialTypeLabel: false,
 	includeNodeTypeLabel: false,
 	includeWorkflowIdLabel: false,
@@ -42,6 +45,7 @@ globalConfig.endpoints.metrics = {
 	activeWorkflowCountInterval: 60,
 	includeWorkflowStatistics: false,
 	workflowStatisticsInterval: 300,
+	workflowInfoInterval: 60,
 };
 
 const server = setupTestServer({ endpointGroups: ['metrics'] });

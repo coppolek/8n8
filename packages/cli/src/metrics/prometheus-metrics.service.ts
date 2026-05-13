@@ -50,6 +50,9 @@ export class PrometheusMetricsService {
 			cache: this.globalConfig.endpoints.metrics.includeCacheMetrics,
 			logs: this.globalConfig.endpoints.metrics.includeMessageEventBusMetrics,
 			queue: this.globalConfig.endpoints.metrics.includeQueueMetrics,
+			webhook: this.globalConfig.endpoints.metrics.includeWebhookMetrics,
+			form: this.globalConfig.endpoints.metrics.includeFormMetrics,
+			workflowInfo: this.globalConfig.endpoints.metrics.includeWorkflowInfo,
 			workflowExecutionDuration:
 				this.globalConfig.endpoints.metrics.includeWorkflowExecutionDuration,
 			workflowStatistics: this.globalConfig.endpoints.metrics.includeWorkflowStatistics,
@@ -74,11 +77,14 @@ export class PrometheusMetricsService {
 		this.initCacheMetrics();
 		this.initEventBusMetrics();
 		this.initRouteMetrics(app);
+		this.initWebhookRequestMetric();
+		this.initFormSubmissionMetric();
 		this.initQueueMetrics();
 		this.initWorkflowExecutionDurationMetric();
 		this.initActiveWorkflowCountMetric();
 		this.initWorkflowStatisticsMetrics();
 		this.initTokenExchangeMetrics();
+		this.initWorkflowInfoMetric();
 		this.mountMetricsEndpoint(app);
 	}
 
@@ -134,6 +140,44 @@ export class PrometheusMetricsService {
 		});
 
 		this.gauges.instanceRoleLeader.set(this.instanceSettings.isLeader ? 1 : 0);
+	}
+
+	/**
+	 * Should be something like this in prometheus:
+	 * n8n_workflow_info{workflow_id="123", workflow_name="My Webhook"} 1
+	 */
+	private initWorkflowInfoMetric() {
+		if (!this.includes.metrics.workflowInfo) return;
+
+		const workflowRepository = this.workflowRepository;
+		const cacheService = this.cacheService;
+		const cacheKey = 'metrics:workflow-info';
+		const cacheTtl =
+			this.globalConfig.endpoints.metrics.workflowInfoInterval * Time.seconds.toMilliseconds;
+
+		new promClient.Gauge({
+			name: this.prefix + 'workflow_info',
+			help: 'Map of workflow ID to name',
+			labelNames: ['workflow_id', 'workflow_name'],
+			async collect() {
+				this.reset();
+
+				const cachedValue = await cacheService.get<string>(cacheKey);
+
+				let workflows: Array<{ id: string; name: string }>;
+
+				if (cachedValue !== undefined) {
+					workflows = jsonParse(String(cachedValue), { fallbackValue: [] });
+				} else {
+					workflows = await workflowRepository.find({ select: ['id', 'name'] });
+					await cacheService.set(cacheKey, JSON.stringify(workflows), cacheTtl);
+				}
+
+				for (const { id, name } of workflows) {
+					this.labels({ workflow_id: id, workflow_name: name }).set(1);
+				}
+			},
+		});
 	}
 
 	@OnLeaderTakeover()
@@ -203,6 +247,17 @@ export class PrometheusMetricsService {
 	private initRouteMetrics(app: express.Application) {
 		if (!this.includes.metrics.routes) return;
 
+		const { endpoints } = this.globalConfig;
+		const webhookActivityPaths = [
+			`/${endpoints.webhook}/`,
+			`/${endpoints.webhookWaiting}/`,
+			`/${endpoints.webhookTest}/`,
+			`/${endpoints.form}/`,
+			`/${endpoints.formWaiting}/`,
+			`/${endpoints.formTest}/`,
+		];
+		const httpMetricPaths = ['/api/', `/${endpoints.rest}/`];
+
 		const metricsMiddleware = promBundle({
 			autoregister: false,
 			includeUp: false,
@@ -219,22 +274,77 @@ export class PrometheusMetricsService {
 
 		activityGauge.set(DateTime.now().toUnixInteger());
 
-		app.use(
-			[
-				'/api/',
-				`/${this.globalConfig.endpoints.rest}/`,
-				`/${this.globalConfig.endpoints.webhook}/`,
-				`/${this.globalConfig.endpoints.webhookWaiting}/`,
-				`/${this.globalConfig.endpoints.webhookTest}/`,
-				`/${this.globalConfig.endpoints.form}/`,
-				`/${this.globalConfig.endpoints.formWaiting}/`,
-				`/${this.globalConfig.endpoints.formTest}/`,
-			],
-			async (req, res, next) => {
-				activityGauge.set(DateTime.now().toUnixInteger());
+		// Activity gauge updates for every served path, including webhooks.
+		app.use([...httpMetricPaths, ...webhookActivityPaths], (_req, _res, next) => {
+			activityGauge.set(DateTime.now().toUnixInteger());
+			next();
+		});
 
-				await metricsMiddleware(req, res, next);
+		// Webhook traffic is captured by `n8n_webhook_request_duration_seconds`
+		// (see `observeWebhookRequest`), so we exclude webhook paths from the
+		// generic HTTP histogram to avoid double-counting and noisy empty labels.
+		app.use(httpMetricPaths, metricsMiddleware);
+	}
+
+	private initWebhookRequestMetric() {
+		if (!this.includes.metrics.webhook) return;
+
+		this.histograms.webhookRequestDuration = new promClient.Histogram({
+			name: this.prefix + 'webhook_request_duration_seconds',
+			help: 'Duration of webhook requests served by n8n, in seconds.',
+			labelNames: ['method', 'status_code', 'webhook_path', 'workflow_id'],
+			buckets: [0.003, 0.03, 0.1, 0.3, 1.5, 10],
+		});
+	}
+
+	observeWebhookRequest(observation: {
+		method: string;
+		statusCode: number;
+		webhookPath: string;
+		workflowId: string;
+		durationSeconds: number;
+	}) {
+		const histogram = this.histograms.webhookRequestDuration;
+		if (!histogram) return;
+
+		histogram.observe(
+			{
+				method: observation.method,
+				status_code: String(observation.statusCode),
+				webhook_path: observation.webhookPath,
+				workflow_id: observation.workflowId,
 			},
+			observation.durationSeconds,
+		);
+	}
+
+	private initFormSubmissionMetric() {
+		if (!this.includes.metrics.form) return;
+
+		this.histograms.formSubmissionDuration = new promClient.Histogram({
+			name: this.prefix + 'form_submission_duration_seconds',
+			help: 'Duration of form submissions (POST) served by n8n, in seconds.',
+			labelNames: ['status_code', 'form_path', 'workflow_id'],
+			buckets: [0.003, 0.03, 0.1, 0.3, 1.5, 10],
+		});
+	}
+
+	observeFormSubmission(observation: {
+		statusCode: number;
+		formPath: string;
+		workflowId: string;
+		durationSeconds: number;
+	}) {
+		const histogram = this.histograms.formSubmissionDuration;
+		if (!histogram) return;
+
+		histogram.observe(
+			{
+				status_code: String(observation.statusCode),
+				form_path: observation.formPath,
+				workflow_id: observation.workflowId,
+			},
+			observation.durationSeconds,
 		);
 	}
 

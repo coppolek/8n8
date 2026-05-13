@@ -4,7 +4,10 @@ export type MetricCategory =
 	| 'cache'
 	| 'logs'
 	| 'queue'
+	| 'webhook'
+	| 'form'
 	| 'workflowExecutionDuration'
+	| 'workflowInfo'
 	| 'workflowStatistics';
 
 export type MetricLabel =

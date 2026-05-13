@@ -110,6 +110,16 @@ export abstract class AbstractServer {
 		// Additional configuration in derived classes
 	}
 
+	/**
+	 * Hook for derived classes to register middlewares that must run before
+	 * webhook route handlers. Webhook handlers respond and short-circuit the
+	 * middleware chain, so anything mounted after them (e.g. in `configure()`)
+	 * will not observe webhook traffic.
+	 */
+	protected async setupPreWebhookMiddlewares(): Promise<void> {
+		// override in derived classes
+	}
+
 	private async setupErrorHandlers() {
 		const { app } = this;
 
@@ -234,12 +244,19 @@ export abstract class AbstractServer {
 
 		this.setupCommonMiddlewares();
 
+		// Mount middlewares that need to observe webhook traffic before the
+		// webhook route handlers short-circuit the chain.
+		await this.setupPreWebhookMiddlewares();
+
 		// Setup webhook handlers before bodyParser, to let the Webhook node handle binary data in requests
 		if (this.webhooksEnabled) {
 			const liveWebhooks = Container.get(LiveWebhooks);
 
 			// Register a handler for live forms
-			this.app.all(`/${this.endpointForm}/*path`, createWebhookHandlerFor(liveWebhooks, 'form'));
+			this.app.all(
+				`/${this.endpointForm}/*path`,
+				createWebhookHandlerFor(liveWebhooks, 'form', 'form'),
+			);
 
 			// Register a handler for live webhooks
 			this.app.all(
@@ -247,10 +264,13 @@ export abstract class AbstractServer {
 				createWebhookHandlerFor(liveWebhooks, 'webhook'),
 			);
 
-			// Register a handler for waiting forms
+			// Register a handler for waiting forms. Skipped from metrics: only the
+			// first POST to the form trigger counts as a "form submission" — these
+			// continuation requests are mid-workflow state and would otherwise
+			// duplicate the count and pollute the form_path label with execution IDs.
 			this.app.all(
 				`/${this.endpointFormWaiting}/:path{/:suffix}`,
-				createWebhookHandlerFor(Container.get(WaitingForms)),
+				createWebhookHandlerFor(Container.get(WaitingForms), undefined, 'none'),
 			);
 
 			// Register a handler for waiting webhooks
@@ -268,7 +288,7 @@ export abstract class AbstractServer {
 
 			this.app.all(
 				`/${this.endpointFormTest}/*path`,
-				createWebhookHandlerFor(testWebhooks, 'form'),
+				createWebhookHandlerFor(testWebhooks, 'form', 'form'),
 			);
 			this.app.all(
 				`/${this.endpointWebhookTest}/*path`,
