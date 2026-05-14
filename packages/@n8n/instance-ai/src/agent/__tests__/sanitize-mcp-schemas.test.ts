@@ -1,4 +1,3 @@
-import type { ToolsInput } from '@mastra/core/agent';
 import { z } from 'zod';
 
 import {
@@ -7,9 +6,11 @@ import {
 	sanitizeZodType,
 } from '../sanitize-mcp-schemas';
 
+type TestTools = Record<string, { inputSchema?: z.ZodTypeAny; outputSchema?: z.ZodTypeAny }>;
+
 function makeTools(
 	schemas: Record<string, { input?: z.ZodTypeAny; output?: z.ZodTypeAny }>,
-): ToolsInput {
+): TestTools {
 	const tools: Record<string, { inputSchema?: z.ZodTypeAny; outputSchema?: z.ZodTypeAny }> = {};
 	for (const [name, { input, output }] of Object.entries(schemas)) {
 		tools[name] = {
@@ -17,7 +18,7 @@ function makeTools(
 			...(output ? { outputSchema: output } : {}),
 		};
 	}
-	return tools as ToolsInput;
+	return tools;
 }
 
 describe('sanitizeMcpToolSchemas', () => {
@@ -38,7 +39,7 @@ describe('sanitizeMcpToolSchemas', () => {
 	}
 
 	it('should return empty tools input unchanged', () => {
-		const tools = {} as ToolsInput;
+		const tools: TestTools = {};
 
 		const result = sanitizeMcpToolSchemas(tools);
 
@@ -451,6 +452,31 @@ describe('sanitizeMcpToolSchemas', () => {
 			expect(onErrorCalls[0]?.[0].details.toolName).toBe('nodeBudgetTool');
 			expect(onErrorCalls[0]?.[0].details.limitType).toBe('nodes');
 			expect(onErrorCalls[0]?.[0].details.limit).toBe(2);
+		});
+
+		it('reports raw JSON output schema limit errors under the output schema path', () => {
+			const onError = jest.fn();
+			const tools: Record<string, { inputSchema: unknown; outputSchema: unknown }> = {
+				outputTool: {
+					inputSchema: { type: 'object' },
+					outputSchema: {
+						type: 'object',
+						properties: {
+							first: { type: 'string' },
+							second: { type: 'string' },
+						},
+					},
+				},
+			};
+
+			const result = sanitizeMcpToolSchemas(tools, {
+				maxObjectProperties: 1,
+				onError,
+			});
+
+			expect(Object.keys(result)).toEqual([]);
+			const onErrorCalls = onError.mock.calls as Array<[McpSchemaSanitizationError]>;
+			expect(onErrorCalls[0]?.[0].details.path).toBe('$.outputSchema.properties');
 		});
 	});
 
