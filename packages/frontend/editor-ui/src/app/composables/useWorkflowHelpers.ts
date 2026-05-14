@@ -366,12 +366,11 @@ export function executeData(
 	currentNode: string,
 	inputName: string,
 	runIndex: number,
+	workflowId: string,
 	parentRunIndex?: number,
 ): IExecuteData {
 	const workflowsStore = useWorkflowsStore();
-	const workflowDocumentStore = useWorkflowDocumentStore(
-		createWorkflowDocumentId(workflowsStore.workflowId),
-	);
+	const workflowDocumentStore = useWorkflowDocumentStore(createWorkflowDocumentId(workflowId));
 
 	return executeDataImpl(
 		connections,
@@ -572,7 +571,7 @@ export function useWorkflowHelpers() {
 			},
 		} as const;
 		const baseUrl = baseUrls[showUrlFor][nodeType ?? 'webhook'];
-		const workflowId = workflowsStore.workflowId;
+		const workflowId = workflowDocumentStore.value.workflowId;
 		const path = (await getWebhookExpressionValue(webhookData, 'path', true, node.name)) ?? '';
 		const isFullPath =
 			((await getWebhookExpressionValue(
@@ -660,12 +659,14 @@ export function useWorkflowHelpers() {
 	) {
 		let data: WorkflowDataUpdate = {};
 
-		const workflowDocumentStore = useWorkflowDocumentStore(createWorkflowDocumentId(workflowId));
-		const isCurrentWorkflow = workflowId === workflowsStore.workflowId;
+		const targetWorkflowDocumentStore = useWorkflowDocumentStore(
+			createWorkflowDocumentId(workflowId),
+		);
+		const isCurrentWorkflow = workflowId === workflowDocumentStore.value.workflowId;
 		if (isCurrentWorkflow) {
 			data = partialData
-				? { versionId: workflowDocumentStore.versionId }
-				: workflowDocumentStore.serialize();
+				? { versionId: targetWorkflowDocumentStore.versionId }
+				: targetWorkflowDocumentStore.serialize();
 		} else {
 			const { versionId } = await workflowsListStore.fetchWorkflow(workflowId);
 			data.versionId = versionId;
@@ -686,13 +687,13 @@ export function useWorkflowHelpers() {
 
 		if (workflow.activeVersion) {
 			workflowsStore.setWorkflowActive(workflowId, workflow.activeVersion, isCurrentWorkflow);
-			workflowDocumentStore.setActiveState({
+			targetWorkflowDocumentStore.setActiveState({
 				activeVersionId: workflow.activeVersion.versionId,
 				activeVersion: workflow.activeVersion,
 			});
 		} else {
 			workflowsStore.setWorkflowInactive(workflowId);
-			workflowDocumentStore.setActiveState({
+			targetWorkflowDocumentStore.setActiveState({
 				activeVersionId: null,
 				activeVersion: null,
 			});
@@ -777,12 +778,12 @@ export function useWorkflowHelpers() {
 
 	async function initState(workflowData: IWorkflowDb) {
 		workflowsListStore.addWorkflow(workflowData);
-		workflowsStore.setWorkflowId(workflowData.id);
-		const initializedWorkflowDocumentStore = useWorkflowDocumentStore(
-			createWorkflowDocumentId(workflowData.id),
-		);
 
-		initializedWorkflowDocumentStore.setVersionData({
+		if (workflowData.id !== workflowDocumentStore.value.workflowId) {
+			return;
+		}
+
+		workflowDocumentStore.value.setVersionData({
 			versionId: workflowData.versionId,
 			name: null,
 			description: null,
@@ -800,7 +801,7 @@ export function useWorkflowHelpers() {
 					workflowData.id,
 					workflowData.versionId,
 				);
-				initializedWorkflowDocumentStore.setVersionData({
+				workflowDocumentStore.value.setVersionData({
 					versionId: fetchedVersionData.versionId,
 					name: fetchedVersionData.name,
 					description: fetchedVersionData.description,
@@ -813,34 +814,32 @@ export function useWorkflowHelpers() {
 		const tags = (workflowData.tags ?? []) as ITag[];
 		const tagIds = convertWorkflowTagsToIds(tags);
 
-		initializedWorkflowDocumentStore.onNameChange(({ payload }) => {
+		workflowDocumentStore.value.onNameChange(({ payload }) => {
 			workflowsListStore.updateWorkflowInCache(workflowData.id, { name: payload.name });
 		});
 
-		initializedWorkflowDocumentStore.setName(workflowData.name);
-		initializedWorkflowDocumentStore.setTags(tagIds);
-		initializedWorkflowDocumentStore.setActiveState({
+		workflowDocumentStore.value.setName(workflowData.name);
+		workflowDocumentStore.value.setTags(tagIds);
+		workflowDocumentStore.value.setActiveState({
 			activeVersionId: workflowData.activeVersionId,
 			activeVersion: workflowData.activeVersion ?? null,
 		});
-		initializedWorkflowDocumentStore.setSettings(workflowData.settings ?? {});
-		initializedWorkflowDocumentStore.setPinData(workflowData.pinData ?? {});
-		initializedWorkflowDocumentStore.setCreatedAt(workflowData.createdAt);
-		initializedWorkflowDocumentStore.setUpdatedAt(workflowData.updatedAt);
-		initializedWorkflowDocumentStore.setHomeProject(workflowData.homeProject ?? null);
+		workflowDocumentStore.value.setSettings(workflowData.settings ?? {});
+		workflowDocumentStore.value.setPinData(workflowData.pinData ?? {});
+		workflowDocumentStore.value.setCreatedAt(workflowData.createdAt);
+		workflowDocumentStore.value.setUpdatedAt(workflowData.updatedAt);
+		workflowDocumentStore.value.setHomeProject(workflowData.homeProject ?? null);
 		if (workflowData.checksum) {
-			initializedWorkflowDocumentStore.setChecksum(workflowData.checksum);
+			workflowDocumentStore.value.setChecksum(workflowData.checksum);
 		}
-		initializedWorkflowDocumentStore.setIsArchived(workflowData.isArchived);
-		initializedWorkflowDocumentStore.setUsedCredentials(workflowData.usedCredentials ?? []);
-		initializedWorkflowDocumentStore.setMeta(workflowData.meta);
-		initializedWorkflowDocumentStore.setParentFolder(workflowData.parentFolder ?? null);
-		initializedWorkflowDocumentStore.setScopes(workflowData.scopes ?? []);
-		initializedWorkflowDocumentStore.setSharedWithProjects(workflowData.sharedWithProjects ?? []);
-		initializedWorkflowDocumentStore.setDescription(workflowData.description);
+		workflowDocumentStore.value.setIsArchived(workflowData.isArchived);
+		workflowDocumentStore.value.setUsedCredentials(workflowData.usedCredentials ?? []);
+		workflowDocumentStore.value.setMeta(workflowData.meta);
+		workflowDocumentStore.value.setParentFolder(workflowData.parentFolder ?? null);
+		workflowDocumentStore.value.setScopes(workflowData.scopes ?? []);
+		workflowDocumentStore.value.setSharedWithProjects(workflowData.sharedWithProjects ?? []);
+		workflowDocumentStore.value.setDescription(workflowData.description);
 		tagsStore.upsertTags(tags);
-
-		return { workflowDocumentStore: initializedWorkflowDocumentStore };
 	}
 
 	function getMethods(trigger: INode) {
@@ -869,10 +868,10 @@ export function useWorkflowHelpers() {
 	async function checkConflictingWebhooks(workflowId: string) {
 		let data;
 		if (uiStore.stateIsDirty) {
-			const workflowDocumentStore = useWorkflowDocumentStore(
-				createWorkflowDocumentId(workflowsStore.workflowId),
+			const currentWorkflowDocumentStore = useWorkflowDocumentStore(
+				createWorkflowDocumentId(workflowDocumentStore.value.workflowId),
 			);
-			data = workflowDocumentStore.serialize();
+			data = currentWorkflowDocumentStore.serialize();
 		} else {
 			data = await workflowsListStore.fetchWorkflow(workflowId);
 		}

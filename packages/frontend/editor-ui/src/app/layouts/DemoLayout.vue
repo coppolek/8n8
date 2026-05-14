@@ -29,7 +29,6 @@ provide(WorkflowStateKey, workflowState);
 const {
 	initializeData,
 	initializeWorkflow,
-	currentWorkflowDocumentStore,
 	currentNDVStore,
 	cleanup: cleanupInitialization,
 } = useWorkflowInitialization(workflowState);
@@ -38,7 +37,6 @@ provide(NDVStoreKey, currentNDVStore);
 
 const { setup: setupPostMessages, cleanup: cleanupPostMessages } = usePostMessageHandler({
 	workflowState,
-	currentWorkflowDocumentStore,
 	currentNDVStore,
 });
 
@@ -84,7 +82,7 @@ onBeforeUnmount(() => {
 
 <template>
 	<BaseLayout>
-		<RouterView v-if="currentWorkflowDocumentStore && currentNDVStore" />
+		<RouterView v-if="currentNDVStore" />
 		<template #footer>
 			<DemoFooter />
 		</template>

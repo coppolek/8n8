@@ -30,7 +30,6 @@ provide(WorkflowStateKey, workflowState);
 const {
 	isLoading,
 	workflowId,
-	currentWorkflowDocumentStore,
 	currentNDVStore,
 	isDebugRoute,
 	initializeData,
@@ -43,7 +42,6 @@ provide(NDVStoreKey, currentNDVStore);
 
 const { setup: setupPostMessages, cleanup: cleanupPostMessages } = usePostMessageHandler({
 	workflowState,
-	currentWorkflowDocumentStore,
 	currentNDVStore,
 });
 
@@ -51,17 +49,14 @@ onMounted(async () => {
 	pushConnectionStore.pushConnect();
 	setupPostMessages();
 	await initializeData();
-	await initializeWorkflow();
 });
 
 watch(
 	workflowId,
-	async (newId, oldId) => {
-		if (newId !== oldId && newId) {
-			await initializeWorkflow(true);
-		}
+	async (_newId, oldId) => {
+		await initializeWorkflow(!!oldId);
 	},
-	{ flush: 'post' },
+	{ flush: 'post', immediate: true },
 );
 
 // Watch for entering debug mode on the same workflow (e.g., from executions tab)

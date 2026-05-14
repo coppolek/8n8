@@ -1,6 +1,6 @@
 import { nextTick, type ShallowRef } from 'vue';
 import { useI18n } from '@n8n/i18n';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { VIEWS } from '@/app/constants';
 import type { ExecutionStatus, ExecutionSummary } from 'n8n-workflow';
 import { useToast } from '@/app/composables/useToast';
@@ -21,25 +21,18 @@ import type { IWorkflowDb } from '@/Interface';
 import type { WorkflowDataUpdate } from '@n8n/rest-api-client/api/workflows';
 import type { WorkflowState } from '@/app/composables/useWorkflowState';
 import {
-	useWorkflowDocumentStore as createWorkflowDocumentStore,
 	createWorkflowDocumentId,
-	type WorkflowDocumentStore,
+	injectWorkflowDocumentStore,
 } from '@/app/stores/workflowDocument.store';
 import { useNDVStore } from '@/features/ndv/shared/ndv.store';
 import { useWorkflowImport } from '@/app/composables/useWorkflowImport';
-import { useWorkflowsStore } from '@/app/stores/workflows.store';
 
 interface PostMessageHandlerDeps {
 	workflowState: WorkflowState;
-	currentWorkflowDocumentStore: ShallowRef<WorkflowDocumentStore | null>;
 	currentNDVStore: ShallowRef<ReturnType<typeof useNDVStore> | null>;
 }
 
-export function usePostMessageHandler({
-	workflowState,
-	currentWorkflowDocumentStore,
-	currentNDVStore,
-}: PostMessageHandlerDeps) {
+export function usePostMessageHandler({ workflowState, currentNDVStore }: PostMessageHandlerDeps) {
 	const i18n = useI18n();
 	const toast = useToast();
 	const canvasStore = useCanvasStore();
@@ -51,11 +44,12 @@ export function usePostMessageHandler({
 	const externalHooks = useExternalHooks();
 	const telemetry = useTelemetry();
 	const nodeHelpers = useNodeHelpers();
+	const workflowDocumentStore = injectWorkflowDocumentStore();
 
+	const router = useRouter();
 	const route = useRoute();
-	const workflowsStore = useWorkflowsStore();
 	const { resetWorkspace, openExecution, fitView } = useCanvasOperations();
-	const { importWorkflowExact } = useWorkflowImport(currentWorkflowDocumentStore, currentNDVStore);
+	const { importWorkflowExact } = useWorkflowImport(currentNDVStore);
 
 	function emitPostMessageReady() {
 		if (window.parent) {
@@ -139,10 +133,9 @@ export function usePostMessageHandler({
 
 		await credentialsStore.fetchAllCredentialsForWorkflow({ workflowId: data.workflowData.id });
 
-		const wfId = workflowsStore.workflowId;
+		const wfId = data.workflowData.id;
 		if (wfId) {
 			const workflowDocumentId = createWorkflowDocumentId(wfId);
-			currentWorkflowDocumentStore.value = createWorkflowDocumentStore(workflowDocumentId);
 			currentNDVStore.value = useNDVStore(workflowDocumentId);
 		}
 
@@ -206,7 +199,7 @@ export function usePostMessageHandler({
 		await importWorkflowExact(json);
 
 		workflowState.setWorkflowExecutionData(data);
-		currentWorkflowDocumentStore.value?.setPinData({});
+		workflowDocumentStore.value.setPinData({});
 
 		canvasStore.stopLoading();
 
@@ -225,6 +218,14 @@ export function usePostMessageHandler({
 			const json = JSON.parse(messageEvent.data);
 			if (json && json.command === 'openWorkflow') {
 				try {
+					if (!json.workflow?.id) {
+						return;
+					}
+
+					await router.replace({
+						...route,
+						query: { ...route.query, workflowId: json.workflow.id },
+					});
 					await handleOpenWorkflow(json);
 				} catch (e) {
 					reportErrorToParent(i18n.baseText('openWorkflow.workflowImportError'));
