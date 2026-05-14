@@ -1025,7 +1025,7 @@ onNodesInitialized(() => {
 	if (pendingConnections) {
 		const connections = pendingConnections;
 		pendingConnections = null;
-		workflowDocumentStore?.value?.setConnections(connections);
+		workflowDocumentStore.value.setConnections(connections);
 	}
 
 	if (pendingFitViewOnInit) {

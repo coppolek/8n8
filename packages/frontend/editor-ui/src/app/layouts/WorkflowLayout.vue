@@ -30,7 +30,6 @@ provide(WorkflowStateKey, workflowState);
 const {
 	isLoading,
 	workflowId,
-	currentWorkflowDocumentStore,
 	currentNDVStore,
 	isDebugRoute,
 	initializeData,
@@ -43,7 +42,6 @@ provide(NDVStoreKey, currentNDVStore);
 
 const { setup: setupPostMessages, cleanup: cleanupPostMessages } = usePostMessageHandler({
 	workflowState,
-	currentWorkflowDocumentStore,
 	currentNDVStore,
 });
 
@@ -55,7 +53,7 @@ onMounted(async () => {
 
 watch(
 	workflowId,
-	async (newId, oldId) => {
+	async (_newId, oldId) => {
 		await initializeWorkflow(!!oldId);
 	},
 	{ flush: 'post', immediate: true },

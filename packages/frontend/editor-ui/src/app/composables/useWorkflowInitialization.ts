@@ -468,7 +468,6 @@ export function useWorkflowInitialization(workflowState: WorkflowState) {
 		isLoading,
 		initializedWorkflowId,
 		workflowId,
-		currentWorkflowDocumentStore,
 		currentNDVStore,
 		isNewWorkflowRoute,
 		isDemoRoute,

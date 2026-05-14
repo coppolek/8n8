@@ -1,0 +1,23 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="32.161149000000094">
+<testsuite name="tests/e2e/instance-ai/instance-ai-workflow-execution.spec.ts" timestamp="2026-05-14T05:28:23.621Z" hostname="queue:e2e" tests="1" failures="0" skipped="0" time="12.773" errors="0">
+<testcase name="Instance AI workflow execution @capability:proxy › should show execution results in NDV output panel when opening node after execution" classname="tests/e2e/instance-ai/instance-ai-workflow-execution.spec.ts" time="12.773">
+<properties>
+<property name="owner" value="Instance AI">
+</property>
+</properties>
+<system-out>
+<![CDATA[🔒 Loaded 33 quarantined test titles from quarantine.json
+[32m✓[0m Stack ready (12.52s, 6 containers, 1 services)
+Resetting database for new container
+Loading expectations: [33m10[39m
+
+[[ATTACHMENT|test-results/instance-ai-instance-ai-wo-c356a-pening-node-after-execution-queue-e2e/test-finished-1.png]]
+
+[[ATTACHMENT|test-results/instance-ai-instance-ai-wo-c356a-pening-node-after-execution-queue-e2e/video.webm]]
+
+[[ATTACHMENT|test-results/instance-ai-instance-ai-wo-c356a-pening-node-after-execution-queue-e2e/trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>
