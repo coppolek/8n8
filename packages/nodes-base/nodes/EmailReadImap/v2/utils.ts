@@ -155,6 +155,9 @@ export async function getNewEmails(
 				};
 
 				newEmails.push(parsedEmail);
+				if (postProcessAction === 'read') {
+					await imapConnection.addFlags([message.attributes.uid], '\\SEEN');
+				}
 			}
 		} else if (format === 'simple') {
 			const downloadAttachments = this.getNodeParameter('downloadAttachments') as boolean;
@@ -191,6 +194,13 @@ export async function getNewEmails(
 
 				const messageHeader = message.parts.filter((part) => part.which === 'HEADER');
 
+				if (messageHeader.length === 0 || !messageHeader[0].body) {
+					this.logger.warn(
+						`Skipping email UID ${message.attributes.uid}: HEADER part missing or empty`,
+					);
+					continue;
+				}
+
 				const messageBody = messageHeader[0].body as Record<string, string[]>;
 				for (propertyName of Object.keys(messageBody)) {
 					if (messageBody[propertyName].length) {
@@ -214,6 +224,9 @@ export async function getNewEmails(
 				}
 
 				newEmails.push(newEmail);
+				if (postProcessAction === 'read') {
+					await imapConnection.addFlags([message.attributes.uid], '\\SEEN');
+				}
 			}
 		} else if (format === 'raw') {
 			for (const message of results) {
@@ -239,22 +252,16 @@ export async function getNewEmails(
 				};
 
 				newEmails.push(newEmail);
-			}
-		}
-
-		// only mark messages as seen once processing has finished
-		if (postProcessAction === 'read') {
-			const uidList = results.map((e) => e.attributes.uid);
-			if (uidList.length > 0) {
-				await imapConnection.addFlags(uidList, '\\SEEN');
+				if (postProcessAction === 'read') {
+					await imapConnection.addFlags([message.attributes.uid], '\\SEEN');
+				}
 			}
 		}
 
 		await onEmailBatch(newEmails);
-	} while (results.length >= EMAIL_BATCH_SIZE);
 
-	// Update lastMessageUid after processing all messages
-	if (maxUid > ((staticData.lastMessageUid as number) ?? 0)) {
-		this.getWorkflowStaticData('node').lastMessageUid = maxUid;
-	}
+		if (maxUid > ((staticData.lastMessageUid as number) ?? 0)) {
+			staticData.lastMessageUid = maxUid;
+		}
+	} while (results.length >= EMAIL_BATCH_SIZE);
 }
