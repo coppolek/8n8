@@ -38,6 +38,7 @@ export { BinaryDataQueryDto } from './binary-data/binary-data-query.dto';
 export { BinaryDataSignedQueryDto } from './binary-data/binary-data-signed-query.dto';
 
 export { LoginRequestDto } from './auth/login-request.dto';
+export { PasswordlessVerifyRequestDto } from './auth/passwordless-verify-request.dto';
 export { ResolveSignupTokenQueryDto } from './auth/resolve-signup-token-query.dto';
 export { EmbedLoginQueryDto } from './auth/embed-login-query.dto';
 export { EmbedLoginBodyDto } from './auth/embed-login-body.dto';
@@ -229,6 +230,8 @@ export { TestSecretsProviderConnectionDto } from './secrets-provider/test-secret
 export { UpdateSecretsProviderConnectionDto } from './secrets-provider/update-secrets-provider-connection.dto';
 
 export { GetQuickConnectApiKeyDto } from './quick-connect/create-quick-connect-credential.dto';
+
+export type { WebAuthnCredentialResponse } from './webauthn/index';
 
 export {
 	ExecutionRedactionQueryDtoSchema,
