@@ -99,7 +99,9 @@ function prepareRequestedNodesForExecution(
 		actions: [],
 		metadata: request.metadata,
 	};
-	const parentSourceData = executionData.source?.main?.[runIndex];
+	// Source data is keyed by input index, so resumed agent executions must read the
+	// original upstream branch from the first main input instead of the node run index.
+	const parentSourceData = executionData.source?.main?.[0];
 	const defaultParentOutputIndex = parentSourceData?.previousNodeOutput ?? 0;
 	const defaultParentSourceNode = parentSourceData?.previousNode ?? currentNode.name;
 
@@ -211,14 +213,16 @@ function prepareRequestingNodeForResuming(
 
 		return undefined;
 	}
-	const metadata: Partial<ITaskMetadata> =
-		executionData.metadata?.preservedSourceOverwrite &&
-		executionData.metadata?.preserveSourceOverwrite
-			? {
-					preserveSourceOverwrite: true,
-					preservedSourceOverwrite: executionData.metadata.preservedSourceOverwrite,
-				}
-			: {};
+	// Always preserve the original branch provenance when resuming an agent.
+	// Without sourceOverwrite, downstream .item cannot traverse through the branch node.
+	const metadata: Partial<ITaskMetadata> = {
+		preserveSourceOverwrite: true,
+		preservedSourceOverwrite: {
+			previousNode: parentNode,
+			previousNodeOutput: executionData.source?.main?.[0]?.previousNodeOutput ?? 0,
+			previousNodeRun: executionData.source?.main?.[0]?.previousNodeRun ?? 0,
+		},
+	};
 	const connectionData: IConnection = {
 		// agents always have a main input
 		type: 'ai_tool',
@@ -252,7 +256,15 @@ export function handleRequest({
 }): {
 	nodesToBeExecuted: NodeToBeExecuted[];
 } {
-	// 1. collect nodes to be put on the stack
+	// 1. create metadata for current node (must succeed before scheduling tools)
+	const result = prepareRequestingNodeForResuming(workflow, request, executionData);
+	if (!result) {
+		// Fallback for edge cases where the agent’s execution context has no source.
+		// The empty stack means no tool execution will happen.
+		return { nodesToBeExecuted: [] };
+	}
+
+	// 2. collect nodes to be put on the stack
 	const { nodesToBeExecuted, subNodeExecutionData } = prepareRequestedNodesForExecution(
 		workflow,
 		currentNode,
@@ -262,21 +274,30 @@ export function handleRequest({
 		executionData,
 	);
 
-	// 2. create metadata for current node
-	const result = prepareRequestingNodeForResuming(workflow, request, executionData);
-	if (!result) {
-		return { nodesToBeExecuted: [] };
-	}
+	// Preserve the original pairedItem.item from the agent's input so the resumed
+	// execution can keep the same upstream item lineage after the tool call returns.
+	// Logic is tied into an `if-else` chain to enhance readability.
+	const originalPairedItemIndices = (executionData.data.main?.[0] ?? []).map((item) => {
+		const pairedItem = item.pairedItem;
+		if (typeof pairedItem === 'number') return pairedItem;
+		if (Array.isArray(pairedItem)) return pairedItem[0]?.item ?? 0;
+		return pairedItem?.item ?? 0;
+	});
 
 	// 3. add current node back to the bottom of the stack
 	nodesToBeExecuted.unshift({
 		inputConnectionData: result.connectionData,
-		parentOutputIndex: 0,
+		parentOutputIndex: executionData.source?.main?.[0]?.previousNodeOutput ?? 0,
 		parentNode: result.parentNode,
 		parentOutputData: executionData.data.main as INodeExecutionData[][],
 		runIndex,
 		nodeRunIndex: runIndex,
-		metadata: { nodeWasResumed: true, subNodeExecutionData, ...result.metadata },
+		metadata: {
+			nodeWasResumed: true,
+			subNodeExecutionData,
+			...result.metadata,
+			originalPairedItemIndices,
+		},
 	});
 
 	return { nodesToBeExecuted };
